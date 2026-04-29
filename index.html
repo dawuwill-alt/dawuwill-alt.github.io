@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardcore Pixel Game Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #06070d;
+      --panel: #101325;
+      --line: #3be7ff;
+      --line-2: #ff4dcf;
+      --text: #ecf3ff;
+      --muted: #97a3ca;
+      --ok: #66ffab;
+      --warn: #ffd66d;
+      --danger: #ff6a92;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at 80% -10%, #2a1454 0%, transparent 50%),
+        radial-gradient(800px 500px at -10% 10%, #102f5f 0%, transparent 55%),
+        linear-gradient(180deg, #05060d 0%, #090c15 60%, #0c0f1b 100%);
+      font-family: "Courier New", "Noto Sans SC", monospace;
+      image-rendering: pixelated;
+      overflow-x: hidden;
+    }
+
+    .crt::before,
+    .crt::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .crt::before {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.045) 0px,
+        rgba(255, 255, 255, 0.045) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.45;
+    }
+
+    .crt::after {
+      background: radial-gradient(transparent 62%, rgba(0, 0, 0, 0.26) 100%);
+      opacity: 0.8;
+    }
+
+    .stars {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, #8deeff 95%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 78% 40%, #ff88e8 95%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 38% 74%, #95a8ff 95%, transparent 100%),
+        radial-gradient(2px 2px at 60% 85%, #72ffd1 95%, transparent 100%);
+      animation: drift 18s linear infinite;
+      opacity: 0.65;
+    }
+
+    @keyframes drift {
+      from { transform: translateY(0); }
+      to { transform: translateY(-45px); }
+    }
+
+    .hud {
+      border: 3px solid var(--line);
+      background: linear-gradient(180deg, #0d1224 0%, #0b1020 100%);
+      box-shadow: 0 0 0 3px #06101f, 0 0 15px #33e4ff55, 0 0 26px #fc50dc39;
+      position: relative;
+    }
+
+    .hud::before,
+    .hud::after {
+      content: "";
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      background: var(--line-2);
+      box-shadow: 0 0 10px #ff4dcf;
+    }
+
+    .hud::before { top: -6px; left: -6px; }
+    .hud::after { bottom: -6px; right: -6px; }
+
+    .title-glow {
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px #5fefff, 0 0 17px #5fefff75, 0 0 27px #ff5ad34f;
+    }
+
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: .65;
+      pointer-events: none;
+    }
+
+    .glitch::before {
+      color: #65f2ff;
+      transform: translate(1px, 0);
+      clip-path: polygon(0 0, 100% 0, 100% 42%, 0 42%);
+      animation: glitchA 2.4s infinite steps(1);
+    }
+
+    .glitch::after {
+      color: #ff5bd7;
+      transform: translate(-1px, 0);
+      clip-path: polygon(0 60%, 100% 60%, 100% 100%, 0 100%);
+      animation: glitchB 1.8s infinite steps(1);
+    }
+
+    @keyframes glitchA {
+      0%, 90%, 100% { transform: translate(1px, 0); opacity: .6; }
+      92% { transform: translate(3px, -1px); opacity: .95; }
+      94% { transform: translate(-2px, 1px); opacity: .8; }
+      96% { transform: translate(2px, 0); opacity: .9; }
+    }
+
+    @keyframes glitchB {
+      0%, 86%, 100% { transform: translate(-1px, 0); opacity: .55; }
+      88% { transform: translate(-3px, 1px); opacity: .9; }
+      91% { transform: translate(2px, -1px); opacity: .85; }
+      93% { transform: translate(-2px, 0); opacity: .8; }
+    }
+
+    .chip {
+      border: 2px solid #4b5a96;
+      background: #121735;
+      color: #c3ceef;
+      padding: 2px 8px;
+      font-size: 12px;
+      display: inline-block;
+    }
+
+    .menu-btn {
+      border: 2px solid #40e6ff;
+      background: #0e1530;
+      box-shadow: 0 3px 0 #0a1024;
+      transition: transform .1s ease, box-shadow .1s ease;
+    }
+
+    .menu-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0a1024;
+    }
+
+    .card {
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+      border: 2px solid #2d3766;
+      background: linear-gradient(180deg, #11162d 0%, #0f1427 100%);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #56ebff;
+      box-shadow: 0 12px 20px #00000066, 0 0 14px #4fe9ff4a;
+    }
+
+    .meter {
+      height: 18px;
+      border: 2px solid #3a4477;
+      background: #0b1020;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .meter > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #4af6ff 0%, #8e87ff 55%, #ff62d8 100%);
+      box-shadow: inset 0 0 7px #ffffff5c;
+      transition: width .8s ease;
+      position: relative;
+    }
+
+    .meter > i::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 7px,
+        rgba(255, 255, 255, 0.14) 8px,
+        transparent 9px
+      );
+    }
+
+    .avatar {
+      width: 102px;
+      height: 102px;
+      padding: 3px;
+      border-radius: 14px;
+      background: conic-gradient(from 80deg, #5af2ff, #798eff, #ff59d6, #5af2ff);
+      box-shadow: 0 0 16px #5defff70;
+    }
+
+    .avatar-core {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      background: #0f1428;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .wukong-pixel {
+      width: 7px;
+      height: 7px;
+      background: #f8d0a3;
+      box-shadow:
+        -14px -21px 0 #f4c78f, -7px -21px 0 #f4c78f, 0 -21px 0 #f4c78f, 7px -21px 0 #f4c78f, 14px -21px 0 #f4c78f,
+        -21px -14px 0 #f0b66e, -14px -14px 0 #f8d0a3, -7px -14px 0 #f8d0a3, 0 -14px 0 #f8d0a3, 7px -14px 0 #f8d0a3, 14px -14px 0 #f8d0a3, 21px -14px 0 #f0b66e,
+        -21px -7px 0 #d48337, -14px -7px 0 #3d2413, -7px -7px 0 #fff, 0 -7px 0 #3d2413, 7px -7px 0 #fff, 14px -7px 0 #3d2413, 21px -7px 0 #d48337,
+        -21px 0 0 #d48337, -14px 0 0 #f8d0a3, -7px 0 0 #3d2413, 0 0 0 #f8d0a3, 7px 0 0 #3d2413, 14px 0 0 #f8d0a3, 21px 0 0 #d48337,
+        -21px 7px 0 #d48337, -14px 7px 0 #f8d0a3, -7px 7px 0 #f8d0a3, 0 7px 0 #cb3d32, 7px 7px 0 #f8d0a3, 14px 7px 0 #f8d0a3, 21px 7px 0 #d48337,
+        -14px 14px 0 #c06e2b, -7px 14px 0 #f8d0a3, 0 14px 0 #f8d0a3, 7px 14px 0 #f8d0a3, 14px 14px 0 #c06e2b,
+        -7px 21px 0 #b35d1f, 0 21px 0 #b35d1f, 7px 21px 0 #b35d1f;
+    }
+
+    .typing::after {
+      content: "_";
+      animation: blink .85s infinite;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .active-link {
+      color: #66efff;
+      text-shadow: 0 0 8px #66efff7d;
+    }
+
+    .boss-bar {
+      border: 2px solid #4b2b4f;
+      background: #1a0f1e;
+      height: 14px;
+      overflow: hidden;
+    }
+
+    .boss-bar i {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, #ff5f96 0%, #ff7f67 100%);
+      animation: bossPulse 1.3s ease-in-out infinite;
+      transform-origin: left center;
+    }
+
+    @keyframes bossPulse {
+      0%, 100% { transform: scaleX(.97); }
+      50% { transform: scaleX(1); }
+    }
+
+    .boot {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #06070d;
+      display: grid;
+      place-items: center;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+
+    .boot.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+  </style>
+</head>
+<body class="crt">
+  <div id="boot" class="boot">
+    <div class="hud w-[min(92vw,520px)] p-5">
+      <p class="text-xs text-cyan-300">SYSTEM BOOTING...</p>
+      <h2 class="title-glow mt-2 text-lg font-bold">PIXEL CORE / V3</h2>
+      <div class="mt-3 h-4 border-2 border-cyan-300/40 bg-[#0a1020] p-[2px]">
+        <i id="bootBar" class="block h-full w-0 bg-gradient-to-r from-cyan-300 via-violet-400 to-fuchsia-400 transition-all duration-500"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="stars"></div>
+
+  <header class="sticky top-0 z-40 border-b border-cyan-300/20 bg-[#070b15dd] backdrop-blur">
+    <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
+      <a href="#home" class="title-glow text-xs font-bold sm:text-sm">[ HARDCORE PIXEL UI ]</a>
+      <button id="menuBtn" class="menu-btn px-3 py-1 text-xs md:hidden">MENU</button>
+      <ul class="hidden gap-5 text-sm md:flex">
+        <li><a class="nav-link" href="#about">关于我</a></li>
+        <li><a class="nav-link" href="#skills">技能</a></li>
+        <li><a class="nav-link" href="#projects">作品</a></li>
+        <li><a class="nav-link" href="#contact">联系</a></li>
+      </ul>
+    </nav>
+    <ul id="mobileMenu" class="mx-4 mb-3 hidden space-y-2 md:hidden">
+      <li><a class="nav-link block hud px-3 py-2 text-sm" href="#about">关于我</a></li>
+      <li><a class="nav-link block hud px-3 py-2 text-sm" href="#skills">技能</a></li>
+      <li><a class="nav-link block hud px-3 py-2 text-sm" href="#projects">作品</a></li>
+      <li><a class="nav-link block hud px-3 py-2 text-sm" href="#contact">联系</a></li>
+    </ul>
+  </header>
+
+  <main class="relative z-10 mx-auto max-w-6xl px-4 py-7 md:px-6 md:py-10">
+    <section id="home" class="hud mb-8 p-5 md:mb-10 md:p-7">
+      <div class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-center gap-4">
+          <div class="avatar"><div class="avatar-core"><span class="wukong-pixel"></span></div></div>
+          <div>
+            <p class="text-xs text-cyan-300">PLAYER_TAG / ID: A7X-01</p>
+            <h1 id="typingTitle" class="title-glow glitch text-2xl font-bold md:text-3xl" data-text=""></h1>
+            <p class="mt-1 text-sm text-slate-300">AI训练师 · 交互玩家 · 视觉系统构建者</p>
+          </div>
+        </div>
+        <div class="w-full max-w-xs space-y-2 text-xs">
+          <div class="flex justify-between"><span class="text-slate-400">BOSS HP</span><span class="text-rose-300">9999 / 9999</span></div>
+          <div class="boss-bar"><i></i></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+        <div class="card p-2 text-center"><p class="text-[10px] text-slate-400">LEVEL</p><p class="text-cyan-300">23</p></div>
+        <div class="card p-2 text-center"><p class="text-[10px] text-slate-400">HP</p><p class="text-emerald-300">98%</p></div>
+        <div class="card p-2 text-center"><p class="text-[10px] text-slate-400">MP</p><p class="text-fuchsia-300">91%</p></div>
+        <div class="card p-2 text-center"><p class="text-[10px] text-slate-400">CRIT</p><p class="text-amber-300">37%</p></div>
+      </div>
+    </section>
+
+    <section id="about" class="hud mb-8 p-5 md:mb-10 md:p-7">
+      <h2 class="title-glow mb-3 text-lg font-bold"># 关于我 / LORE</h2>
+      <p class="leading-7 text-slate-300">我是AI爱好者，也是游戏爱好者，喜欢研究智能技术与交互体验的结合，把创意做成有趣、好用、好看的页面作品。</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <span class="chip">Pixel UI</span>
+        <span class="chip">Motion Design</span>
+        <span class="chip">Performance</span>
+        <span class="chip">System Thinking</span>
+      </div>
+    </section>
+
+    <section id="skills" class="hud mb-8 p-5 md:mb-10 md:p-7">
+      <h2 class="title-glow mb-4 text-lg font-bold"># 技能面板 / STATS</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div><div class="mb-1 flex justify-between text-sm"><span>HTML/CSS</span><span>96</span></div><div class="meter"><i data-level="96"></i></div></div>
+        <div><div class="mb-1 flex justify-between text-sm"><span>JavaScript</span><span>92</span></div><div class="meter"><i data-level="92"></i></div></div>
+        <div><div class="mb-1 flex justify-between text-sm"><span>Tailwind CSS</span><span>89</span></div><div class="meter"><i data-level="89"></i></div></div>
+        <div><div class="mb-1 flex justify-between text-sm"><span>UI Animation</span><span>86</span></div><div class="meter"><i data-level="86"></i></div></div>
+      </div>
+    </section>
+
+    <section id="projects" class="mb-8 md:mb-10">
+      <h2 class="title-glow mb-4 text-lg font-bold"># 项目作品 / MISSIONS</h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="hud card p-4">
+          <p class="mb-2 text-xs text-cyan-300">QUEST 01 / S-RANK</p>
+          <h3 class="mb-2 font-bold">像素终端博客</h3>
+          <p class="mb-3 text-sm text-slate-300">终端风阅读体验，支持文章检索、主题切换、键盘导航。</p>
+          <div class="flex flex-wrap gap-2 text-[11px]"><span class="chip">Vanilla JS</span><span class="chip">Tailwind</span></div>
+        </article>
+        <article class="hud card p-4">
+          <p class="mb-2 text-xs text-cyan-300">QUEST 02 / EX-RUN</p>
+          <h3 class="mb-2 font-bold">复古任务追踪器</h3>
+          <p class="mb-3 text-sm text-slate-300">把任务管理做成 RPG 面板，包含经验值进度与成就系统。</p>
+          <div class="flex flex-wrap gap-2 text-[11px]"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JS</span></div>
+        </article>
+        <article class="hud card p-4">
+          <p class="mb-2 text-xs text-cyan-300">QUEST 03 / NIGHT MODE</p>
+          <h3 class="mb-2 font-bold">赛博作品集</h3>
+          <p class="mb-3 text-sm text-slate-300">面向招聘与合作展示的单页站，强调响应式和视觉辨识度。</p>
+          <div class="flex flex-wrap gap-2 text-[11px]"><span class="chip">Responsive</span><span class="chip">UI Motion</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="hud p-5 md:p-7">
+      <h2 class="title-glow mb-3 text-lg font-bold"># 联系我 / COMMS</h2>
+      <p class="mb-4 text-sm text-slate-300">可合作方向：AI应用前端、官网重构、活动页、数据看板可视化、设计还原与动效增强。</p>
+      <div class="grid gap-3 sm:grid-cols-3">
+        <a class="menu-btn block px-4 py-3 text-center text-sm hover:text-cyan-300" href="mailto:2836117114@qq.com">📮 2836117114@qq.com</a>
+        <a class="menu-btn block px-4 py-3 text-center text-sm hover:text-cyan-300" href="#" target="_blank" rel="noreferrer">💻 GitHub</a>
+        <a class="menu-btn block px-4 py-3 text-center text-sm hover:text-cyan-300" href="#" target="_blank" rel="noreferrer">🎯 社媒主页</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 mx-auto max-w-6xl px-4 pb-8 pt-2 text-center text-xs text-slate-500 md:px-6">
+    © 2026 Hardcore Pixel Portfolio / PRESS START
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const navLinks = document.querySelectorAll(".nav-link");
+    const skillBars = document.querySelectorAll(".meter i");
+    const sections = [...document.querySelectorAll("section[id]")];
+    const titleEl = document.getElementById("typingTitle");
+    const boot = document.getElementById("boot");
+    const bootBar = document.getElementById("bootBar");
+
+    menuBtn.addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
+    navLinks.forEach((link) => link.addEventListener("click", () => mobileMenu.classList.add("hidden")));
+
+    const typeText = "吴振 / HARDCORE MODE";
+    let idx = 0;
+    titleEl.classList.add("typing");
+    const timer = setInterval(() => {
+      titleEl.textContent = typeText.slice(0, idx);
+      titleEl.setAttribute("data-text", titleEl.textContent);
+      idx += 1;
+      if (idx > typeText.length) {
+        clearInterval(timer);
+        titleEl.classList.remove("typing");
+      }
+    }, 80);
+
+    let load = 0;
+    const bootTimer = setInterval(() => {
+      load += 20;
+      bootBar.style.width = `${Math.min(load, 100)}%`;
+      if (load >= 100) {
+        clearInterval(bootTimer);
+        setTimeout(() => boot.classList.add("hidden"), 180);
+      }
+    }, 110);
+
+    const fillSkills = () => {
+      skillBars.forEach((bar) => {
+        bar.style.width = `${Number(bar.dataset.level || 0)}%`;
+      });
+    };
+
+    const skillSection = document.getElementById("skills");
+    const skillObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) fillSkills();
+      });
+    }, { threshold: 0.35 });
+    if (skillSection) skillObserver.observe(skillSection);
+
+    const setActiveNav = () => {
+      const y = window.scrollY + 130;
+      let current = "about";
+      sections.forEach((s) => { if (y >= s.offsetTop) current = s.id; });
+      navLinks.forEach((a) => a.classList.toggle("active-link", a.getAttribute("href") === `#${current}`));
+    };
+
+    setActiveNav();
+    window.addEventListener("scroll", setActiveNav);
+
+    const cards = document.querySelectorAll(".card");
+    cards.forEach((card) => {
+      card.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rx = (y / rect.height - 0.5) * -4;
+        const ry = (x / rect.width - 0.5) * 4;
+        card.style.transform = `translateY(-4px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+      });
+      card.addEventListener("mouseleave", () => {
+        card.style.transform = "";
+      });
+    });
+  </script>
+</body>
+</html>
